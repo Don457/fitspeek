@@ -8,6 +8,9 @@ Astropy ships `fits2bitmap`, which converts one file at a time. fitspeek does th
 
 **Quick install:** `pip install git+https://github.com/RakTikoo/fitspeek` (Python 3.10+; Astropy, NumPy, Matplotlib). Details under [Install](#install).
 
+
+![fitspeek terminal demo](docs/demo.gif)
+
 ## Demo
 
 Synthetic sample data (generate it with `python examples/make_examples.py` — one WCS image, one plain image, one cube, one table-only file):
