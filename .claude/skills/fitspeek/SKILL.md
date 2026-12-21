@@ -18,8 +18,10 @@ records that it was skipped and why.
 ## Install
 
 ```bash
-pip install git+https://github.com/RakTikoo/fitspeek
+pip install fitspeek
 ```
+
+From source: `pip install git+https://github.com/RakTikoo/fitspeek`
 
 This provides the `fitspeek` command.
 

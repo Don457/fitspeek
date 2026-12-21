@@ -6,7 +6,7 @@ Turn a pile of FITS image files into contact-sheet PNGs — a grid of thumbnails
 
 Astropy ships `fits2bitmap`, which converts one file at a time. fitspeek does the whole folder: one command, tiled sheets, a compass on every frame whose WCS carries a CD or PC matrix, and an index that maps each thumbnail back to its source file.
 
-**Quick install:** `pip install git+https://github.com/RakTikoo/fitspeek` (Python 3.10+; Astropy, NumPy, Matplotlib). Details under [Install](#install).
+**Quick install:** `pip install fitspeek` (Python 3.10+; Astropy, NumPy, Matplotlib). Details under [Install](#install).
 
 
 ![fitspeek terminal demo](docs/demo.gif)
@@ -36,8 +36,10 @@ examples/sample/table_only.fits,,,skipped,no image HDU with data
 ## Install
 
 ```console
-$ pip install git+https://github.com/RakTikoo/fitspeek
+$ pip install fitspeek
 ```
+
+From source: `pip install git+https://github.com/RakTikoo/fitspeek`
 
 Needs Python 3.10+; depends on Astropy, NumPy and Matplotlib.
 
