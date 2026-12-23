@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How do I triage a night's FITS images at a glance instead of opening files one by one? — fitspeek by RakTikoo</title>
+<meta name="description" content="fitspeek turns a pile of FITS image files into contact-sheet PNGs — a grid of thumbnails with the key header info stamped on each — with a compass on WCS frames and an index mapping each thumbnail back to its source file.">
+<style>
+  body { font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; line-height: 1.55; color: #1a1a1a; max-width: 44rem; margin: 2rem auto; padding: 0 1rem; }
+  h1 { font-size: 1.7rem; line-height: 1.25; }
+  h2 { font-size: 1.2rem; margin-top: 2rem; }
+  code { background: #f0f0f0; padding: 0.1em 0.3em; border-radius: 3px; font-size: 0.92em; }
+  pre { background: #f6f6f6; padding: 0.8rem 1rem; border-radius: 6px; overflow-x: auto; }
+  pre code { background: none; padding: 0; }
+  table { border-collapse: collapse; margin: 1rem 0; }
+  th, td { border: 1px solid #ccc; padding: 0.35rem 0.7rem; text-align: left; }
+  footer { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid #ddd; font-size: 0.9rem; color: #555; }
+  a { color: #0b5cad; }
+</style>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "fitspeek by RakTikoo",
+  "applicationCategory": "DeveloperApplication",
+  "operatingSystem": "Windows, macOS, Linux",
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+  "sameAs": "https://github.com/RakTikoo/fitspeek"
+}
+</script>
+</head>
+<body>
+
+<h1>How do I triage a night's FITS images at a glance instead of opening files one by one?</h1>
+
+<p><strong>Turn a pile of FITS image files into contact-sheet
+PNGs — a grid of thumbnails with the key header info stamped on
+each — so you can triage a night's images at a glance instead of
+opening files one by one.</strong></p>
+
+<p>Astropy ships <code>fits2bitmap</code>, which converts one file
+at a time. <a href="https://github.com/RakTikoo/fitspeek">fitspeek</a>
+does the whole folder: one command, tiled sheets, a compass on
+every frame whose WCS carries a CD or PC matrix, and an index
+that maps each thumbnail back to its source file.</p>
+
+<h2>What it does</h2>
+
+<table>
+  <tr><th>Step</th><th>Detail</th></tr>
+  <tr><td>Collect</td><td>Inputs can be folders (all FITS files directly inside are used), individual files, or a mix.</td></tr>
+  <tr><td>Render</td><td>Each sheet holds <code>--cols</code> × <code>--cols</code> thumbnails (<code>sheet_001.png</code>, <code>sheet_002.png</code>, …); <code>--cols</code> ranges from 1 to 10. Every thumbnail uses a ZScale stretch (with a percentile fallback).</td></tr>
+  <tr><td>Stamp and orient</td><td>Each tile is stamped with its filename plus OBJECT · DATE-OBS · filter · exposure time when the header has them, and gets a north/east compass when the header carries a CD or PC matrix.</td></tr>
+  <tr><td>Index</td><td><code>index.csv</code> lists every FITS file collected: which sheet and tile it landed on, or that it was skipped and why.</td></tr>
+</table>
+
+<h2>Install</h2>
+
+<pre><code>pip install fitspeek</code></pre>
+
+<p>Python 3.10+; Astropy, NumPy, Matplotlib. Other routes — from
+source, a release wheel, pipx, uv, Homebrew, Scoop — are in the
+<a href="https://github.com/RakTikoo/fitspeek">repository</a>.</p>
+
+<h2>Guides</h2>
+
+<ul>
+  <li><a href="turn-a-folder-of-fits-images-into-contact-sheets.html">How to turn a folder of FITS images into contact-sheet PNGs</a> — the demo run on the synthetic sample data, and the index it writes, with the real output.</li>
+  <li><a href="numbers.html">Measured results</a> — the numbers the repository README actually states, and what it does not.</li>
+</ul>
+
+<h2>What this is not</h2>
+
+<p>Stated plainly, fitspeek does <strong>not</strong>:</p>
+
+<ul>
+  <li><strong>Recurse into subfolders.</strong> Folder inputs are not recursive — subfolders are not scanned.</li>
+  <li><strong>Normalise header spellings.</strong> The stamp reads <code>OBJECT</code>, <code>DATE-OBS</code>, <code>FILTER</code>, <code>EXPTIME</code> only, spelled exactly that way; instrument variants (e.g. <code>FILTER1</code>, <code>EXPOSURE</code>) are not normalised.</li>
+  <li><strong>Draw a compass without a CD or PC matrix.</strong> A header with only <code>CDELT</code>/<code>CROTA</code> gets no compass.</li>
+  <li><strong>Produce measurement-grade images.</strong> Sheets are for triage, not measurement: thumbnails are stretched for visibility, not photometrically faithful.</li>
+  <li><strong>Downsample large images first.</strong> Large images are rendered in memory as-is; there is no downsampling step before the stretch.</li>
+</ul>
+
+<p>Files with no image data, zero-size images, and all-NaN images
+are skipped with a printed reason and a <code>skipped</code> row
+in <code>index.csv</code>. Corrupt files are skipped the same
+way — one bad file never stops the batch. The full limits list is
+in the <a href="https://github.com/RakTikoo/fitspeek">repository
+README</a>.</p>
+
+<footer>
+  <p><a href="https://github.com/RakTikoo/fitspeek">fitspeek by RakTikoo</a> — free and open source (MIT)</p>
+</footer>
+
+</body>
+</html>

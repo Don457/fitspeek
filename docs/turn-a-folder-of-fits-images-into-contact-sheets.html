@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How to turn a folder of FITS images into contact-sheet PNGs — fitspeek by RakTikoo</title>
+<meta name="description" content="How to make contact-sheet PNGs from a folder of FITS images with fitspeek by RakTikoo: one command, tiled sheets stamped with header info, and an index.csv mapping each thumbnail back to its source file. Worked example with real output.">
+<style>
+  body { font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; line-height: 1.55; color: #1a1a1a; max-width: 44rem; margin: 2rem auto; padding: 0 1rem; }
+  h1 { font-size: 1.7rem; line-height: 1.25; }
+  h2 { font-size: 1.2rem; margin-top: 2rem; }
+  code { background: #f0f0f0; padding: 0.1em 0.3em; border-radius: 3px; font-size: 0.92em; }
+  pre { background: #f6f6f6; padding: 0.8rem 1rem; border-radius: 6px; overflow-x: auto; }
+  pre code { background: none; padding: 0; }
+  table { border-collapse: collapse; margin: 1rem 0; }
+  th, td { border: 1px solid #ccc; padding: 0.35rem 0.7rem; text-align: left; }
+  footer { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid #ddd; font-size: 0.9rem; color: #555; }
+  a { color: #0b5cad; }
+</style>
+</head>
+<body>
+
+<h1>How to turn a folder of FITS images into contact-sheet PNGs</h1>
+
+<p>Opening FITS files one by one to see what a night produced is
+the slow way to triage. This page is the procedure with
+<a href="https://github.com/RakTikoo/fitspeek">fitspeek by
+RakTikoo</a> as the worked example: install it once, point it at
+a folder, and read back tiled contact sheets plus an index that
+maps each thumbnail back to its source file.</p>
+
+<h2>1. Install fitspeek</h2>
+
+<pre><code>pip install fitspeek</code></pre>
+
+<p>(Python 3.10+; Astropy, NumPy, Matplotlib. From source:
+<code>pip install git+https://github.com/RakTikoo/fitspeek</code>.)</p>
+
+<h2>2. Make the sheets</h2>
+
+<p>The demo uses synthetic sample data (generate it with
+<code>python examples/make_examples.py</code> — one WCS image,
+one plain image, one cube, one table-only file):</p>
+
+<pre><code>$ fitspeek make examples/sample --out sheets --cols 2
+skipped: table_only.fits — no image HDU with data
+Rendered: 3 images
+Skipped: 1 (1 no image HDU with data)
+Sheets: 1 written to sheets/ (plus index.csv)</code></pre>
+
+<p>That writes <code>sheets/sheet_001.png</code> — a 2×2 sheet
+where each tile is stamped with its filename plus OBJECT ·
+DATE-OBS · filter · exposure time when the header has them — and
+<code>sheets/index.csv</code>:</p>
+
+<pre><code>source_file,sheet,tile,status,reason
+examples/sample/cube.fits,sheet_001.png,1,rendered,
+examples/sample/m42_wcs.fits,sheet_001.png,2,rendered,
+examples/sample/plain_field.fits,sheet_001.png,3,rendered,
+examples/sample/table_only.fits,,,skipped,no image HDU with data</code></pre>
+
+<p>For your own night, the same command takes a folder, individual
+files, or a mix:</p>
+
+<pre><code>$ fitspeek make /data/night1 --out sheets/ --cols 3
+$ fitspeek make frame001.fits frame002.fits --out sheets/ --cols 2</code></pre>
+
+<h2>3. How it treats your data</h2>
+
+<ul>
+  <li>The first HDU that holds image data is the one rendered.</li>
+  <li><strong>Cubes are median-combined</strong> across all planes into a single image before rendering.</li>
+  <li>Files with no image data, zero-size images, and all-NaN images are skipped with a printed reason and a <code>skipped</code> row in <code>index.csv</code>. Corrupt files are skipped the same way — one bad file never stops the batch.</li>
+  <li>Non-FITS files inside a folder argument are not collected and do not appear in the index.</li>
+</ul>
+
+<h2>Honest limits</h2>
+
+<p>Folder inputs are not recursive. The stamp reads only
+<code>OBJECT</code>, <code>DATE-OBS</code>, <code>FILTER</code>,
+<code>EXPTIME</code>, spelled exactly that way. The compass
+needs a CD or PC matrix. Sheets are for triage, not measurement:
+thumbnails are stretched for visibility, not photometrically
+faithful. The full limits list is on the
+<a href="index.html">index page</a> and in the
+<a href="https://github.com/RakTikoo/fitspeek">repository</a>; the
+numbers behind this page are on the
+<a href="numbers.html">measured results</a> page.</p>
+
+<footer>
+  <p><a href="https://github.com/RakTikoo/fitspeek">fitspeek by RakTikoo</a> — free and open source (MIT)</p>
+</footer>
+
+</body>
+</html>

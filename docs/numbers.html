@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Measured results — fitspeek by RakTikoo</title>
+<meta name="description" content="fitspeek's own numbers, taken from the repository README on 2026-12-22: the demo run rendered 3 images, skipped 1, and wrote 1 sheet; version 0.1.0. The README states no test count, so none is claimed here.">
+<style>
+  body { font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; line-height: 1.55; color: #1a1a1a; max-width: 44rem; margin: 2rem auto; padding: 0 1rem; }
+  h1 { font-size: 1.7rem; line-height: 1.25; }
+  h2 { font-size: 1.2rem; margin-top: 2rem; }
+  code { background: #f0f0f0; padding: 0.1em 0.3em; border-radius: 3px; font-size: 0.92em; }
+  pre { background: #f6f6f6; padding: 0.8rem 1rem; border-radius: 6px; overflow-x: auto; }
+  pre code { background: none; padding: 0; }
+  table { border-collapse: collapse; margin: 1rem 0; }
+  th, td { border: 1px solid #ccc; padding: 0.35rem 0.7rem; text-align: left; }
+  footer { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid #ddd; font-size: 0.9rem; color: #555; }
+  a { color: #0b5cad; }
+</style>
+</head>
+<body>
+
+<h1>Measured results</h1>
+
+<p>These are fitspeek's own numbers, taken from the
+<a href="https://github.com/RakTikoo/fitspeek">repository</a>
+README on 2026-12-22 (fitspeek 0.1.0). The README states few
+numbers, so this page is short rather than padded.</p>
+
+<h2>The demo run</h2>
+
+<p>The README's demo runs on synthetic sample data — one WCS
+image, one plain image, one cube, one table-only file:</p>
+
+<table>
+  <tr><th>Measure</th><th>Value in the README demo</th></tr>
+  <tr><td>Images rendered</td><td>3</td></tr>
+  <tr><td>Files skipped</td><td>1 (no image HDU with data)</td></tr>
+  <tr><td>Sheets written</td><td>1, at <code>--cols 2</code>, plus <code>index.csv</code></td></tr>
+  <tr><td>Version the README's release links point to</td><td>0.1.0</td></tr>
+</table>
+
+<h2>The test suite</h2>
+
+<pre><code>$ python3 run_tests.py</code></pre>
+
+<p>The README gives this command for running the tests but
+states no test count, so no count is claimed on this page.</p>
+
+<h2>What is not measured</h2>
+
+<ul>
+  <li><strong>No rendering-speed or large-archive measurement is reported here.</strong> The README notes large images are rendered in memory as-is, with no downsampling step before the stretch; it reports no timing numbers.</li>
+  <li>The demo data is synthetic and the project's own. It shows the output and the skip behaviour; it is not a survey of real archives.</li>
+</ul>
+
+<footer>
+  <p><a href="https://github.com/RakTikoo/fitspeek">fitspeek by RakTikoo</a> — free and open source (MIT)</p>
+</footer>
+
+</body>
+</html>
