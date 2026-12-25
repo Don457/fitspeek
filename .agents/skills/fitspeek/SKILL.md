@@ -65,9 +65,10 @@ was rendered.
 ## Limits
 
 - Folder inputs are not recursive — subfolders are not scanned.
-- The stamp reads `OBJECT`, `DATE-OBS`, `FILTER`, `EXPTIME` only,
-  spelled exactly that way; instrument variants (such as `FILTER1` or
-  `EXPOSURE`) are not normalised.
+- The stamp reads `OBJECT`, `DATE-OBS`, the filter and the exposure.
+  For the filter it takes `FILTER`, then `FILTER1`/`FILTER2` (both
+  joined with `+`), and for the exposure `EXPTIME`, then `EXPOSURE`;
+  other instrument variants are not normalised.
 - The compass needs a CD or PC matrix; a header with only
   `CDELT`/`CROTA` gets no compass.
 - Sheets are for triage, not measurement: thumbnails are stretched for
