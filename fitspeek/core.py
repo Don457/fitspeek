@@ -133,8 +133,44 @@ def stretch(data: np.ndarray) -> np.ndarray:
     return np.clip(np.nan_to_num(scaled, nan=0.0), 0.0, 1.0)
 
 
+FILTER_KEYS = ("FILTER", "FILTER1", "FILTER2")
+EXPOSURE_KEYS = ("EXPTIME", "EXPOSURE")
+
+
+def _stamp_filter(header) -> str | None:
+    """Filter text from the first alias that is present.
+
+    FILTER wins over the split FILTER1/FILTER2 pair; when only the split pair
+    is present, both wheels are shown joined with '+'.
+    """
+    filt = header.get("FILTER")
+    if filt:
+        return f"filter {str(filt).strip()}"
+    wheels = [
+        str(header[key]).strip()
+        for key in FILTER_KEYS[1:]
+        if header.get(key)
+    ]
+    if wheels:
+        return "filter " + "+".join(wheels)
+    return None
+
+
+def _stamp_exposure(header) -> str | None:
+    """Exposure text from EXPTIME, falling back to EXPOSURE."""
+    for key in EXPOSURE_KEYS:
+        exptime = header.get(key)
+        if exptime is None:
+            continue
+        try:
+            return f"{float(exptime):g}s"
+        except (TypeError, ValueError):
+            return f"{exptime}s"
+    return None
+
+
 def stamp_line(header) -> str:
-    """One-line stamp from OBJECT / DATE-OBS / FILTER / EXPTIME, when present."""
+    """One-line stamp from OBJECT / DATE-OBS / filter / exposure, when present."""
     parts = []
     obj = header.get("OBJECT")
     if obj:
@@ -142,15 +178,12 @@ def stamp_line(header) -> str:
     dateobs = header.get("DATE-OBS")
     if dateobs:
         parts.append(str(dateobs).strip())
-    filt = header.get("FILTER")
+    filt = _stamp_filter(header)
     if filt:
-        parts.append(f"filter {str(filt).strip()}")
-    exptime = header.get("EXPTIME")
-    if exptime is not None:
-        try:
-            parts.append(f"{float(exptime):g}s")
-        except (TypeError, ValueError):
-            parts.append(f"{exptime}s")
+        parts.append(filt)
+    exptime = _stamp_exposure(header)
+    if exptime:
+        parts.append(exptime)
     return " · ".join(parts)
 
 
