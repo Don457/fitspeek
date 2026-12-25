@@ -39,10 +39,9 @@ fitspeek make frame001.fits frame002.fits --out sheets/ --cols 2
   (default `sheets/`).
 - The first HDU holding image data is the one rendered; cubes are
   median-combined across all planes into a single image first. Images
-  larger than 1024 px on either side are block-averaged (binned) by the
-  smallest whole-number factor that brings both sides to 1024 px or
-  below, before the stretch. Every
-  thumbnail uses a ZScale stretch (with a percentile fallback) and gets
+  larger than 1024 px on a side are block-averaged (binned) down to at
+  most 1024 px per side before rendering. Every thumbnail uses a
+  ZScale stretch (with a percentile fallback) and gets
   a north/east compass when the header carries a CD or PC matrix.
 
 ## Reading the results
@@ -76,6 +75,6 @@ was rendered.
   `CDELT`/`CROTA` gets no compass.
 - Sheets are for triage, not measurement: thumbnails are stretched for
   visibility, not photometrically faithful.
-- Large images are downsampled by whole-number block-averaging to at
-  most 1024 px on a side before the stretch; originals are never modified.
+- Large images are block-averaged down to at most 1024 px per side
+  before the stretch; fine detail is averaged away in the thumbnail.
 - `--cols` ranges from 1 to 10.
