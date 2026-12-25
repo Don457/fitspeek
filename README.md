@@ -84,6 +84,7 @@ $ fitspeek make frame001.fits frame002.fits --out sheets/ --cols 2
 - Each sheet holds `--cols` × `--cols` thumbnails (`sheet_001.png`, `sheet_002.png`, …).
 - `--cols` ranges from 1 to 10.
 - Every thumbnail uses a ZScale stretch (with a percentile fallback), and gets a north/east compass when the header carries a CD or PC matrix.
+- The stamp shows `OBJECT`, `DATE-OBS`, the filter and the exposure when the header has them. The filter is read from `FILTER`, falling back to `FILTER1`/`FILTER2` (both wheels joined with `+` when only that pair is present); the exposure from `EXPTIME`, falling back to `EXPOSURE`.
 - `index.csv` lists every FITS file collected from the inputs: which sheet and tile it landed on, or that it was skipped and why. (Non-FITS files inside a folder argument are not collected and do not appear.)
 
 ## How it treats your data
@@ -95,7 +96,7 @@ $ fitspeek make frame001.fits frame002.fits --out sheets/ --cols 2
 ## Honest limits
 
 - Folder inputs are **not recursive** — subfolders are not scanned.
-- The stamp reads `OBJECT`, `DATE-OBS`, `FILTER`, `EXPTIME` only, spelled exactly that way; instrument variants (e.g. `FILTER1`, `EXPOSURE`) are not normalised.
+- The stamp reads `OBJECT`, `DATE-OBS`, the filter and the exposure. For the filter it takes `FILTER`, then `FILTER1`/`FILTER2` (both joined with `+`), and for the exposure `EXPTIME`, then `EXPOSURE`; other instrument variants are not normalised.
 - The compass needs a CD or PC matrix; a header with only `CDELT`/`CROTA` gets no compass.
 - Sheets are for triage, not measurement: thumbnails are stretched for visibility, not photometrically faithful.
 - Large images are rendered in memory as-is; there is no downsampling step before the stretch.

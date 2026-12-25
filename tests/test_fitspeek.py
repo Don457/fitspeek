@@ -13,7 +13,7 @@ from astropy.io import fits
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from fitspeek.core import compass_vectors, make, stretch  # noqa: E402
+from fitspeek.core import compass_vectors, make, stamp_line, stretch  # noqa: E402
 
 
 def write_image(path, data, **keywords):
@@ -242,6 +242,44 @@ class TestFitsPeek(unittest.TestCase):
         self.assertEqual(summary["skipped"], 0)
         self.assertEqual(summary["sheets"], 0)
         self.assertEqual(read_index(self.outdir), [])
+
+    def test_stamp_filter_falls_back_to_filter1(self):
+        hdr = fits.Header()
+        hdr["FILTER1"] = "R"
+        self.assertIn("filter R", stamp_line(hdr))
+
+    def test_stamp_filter_joins_both_wheels(self):
+        hdr = fits.Header()
+        hdr["FILTER1"] = "R"
+        hdr["FILTER2"] = "B"
+        self.assertIn("filter R+B", stamp_line(hdr))
+
+    def test_stamp_filter_prefers_plain_filter(self):
+        hdr = fits.Header()
+        hdr["FILTER"] = "V"
+        hdr["FILTER1"] = "R"
+        hdr["FILTER2"] = "B"
+        self.assertEqual(stamp_line(hdr), "filter V")
+
+    def test_stamp_exposure_falls_back_to_exposure(self):
+        hdr = fits.Header()
+        hdr["EXPOSURE"] = 30
+        self.assertIn("30s", stamp_line(hdr))
+
+    def test_stamp_exposure_prefers_exptime(self):
+        hdr = fits.Header()
+        hdr["EXPTIME"] = 12.5
+        hdr["EXPOSURE"] = 30
+        self.assertIn("12.5s", stamp_line(hdr))
+        self.assertNotIn("30s", stamp_line(hdr))
+
+    def test_stamp_current_spellings_unchanged(self):
+        hdr = fits.Header()
+        hdr["OBJECT"] = "M31"
+        hdr["DATE-OBS"] = "2026-12-15"
+        hdr["FILTER"] = "V"
+        hdr["EXPTIME"] = 10.0
+        self.assertEqual(stamp_line(hdr), "M31 · 2026-12-15 · filter V · 10s")
 
 
 if __name__ == "__main__":
