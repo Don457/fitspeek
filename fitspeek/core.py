@@ -50,6 +50,40 @@ def collect_inputs(inputs) -> list[Path]:
     return found
 
 
+MAX_RENDER_SIDE = 1024
+
+
+def downsample(data: np.ndarray, max_side: int = MAX_RENDER_SIDE) -> np.ndarray:
+    """Block-average *data* so neither side exceeds *max_side* pixels.
+
+    Uses the smallest whole-number factor that brings both sides to
+    ``max_side`` or below. Images already within the limit are returned
+    unchanged. Partial blocks at the right/bottom edges are averaged over
+    the pixels they actually contain (NaN padding is ignored), so no
+    pixels are dropped.
+    """
+    factor = math.ceil(max(data.shape) / max_side)
+    if factor <= 1:
+        return data
+    ny, nx = data.shape
+    pad_y = (-ny) % factor
+    pad_x = (-nx) % factor
+    padded = np.pad(
+        np.asarray(data, dtype=float),
+        ((0, pad_y), (0, pad_x)),
+        constant_values=np.nan,
+    )
+    blocks = padded.reshape(
+        padded.shape[0] // factor, factor, padded.shape[1] // factor, factor
+    )
+    with np.errstate(all="ignore"):
+        import warnings
+
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore", RuntimeWarning)
+            return np.nanmean(blocks, axis=(1, 3))
+
+
 def load_image(path: Path):
     """Return (data2d, header) for the first image HDU that holds data.
 
@@ -99,7 +133,7 @@ def load_image(path: Path):
                         else "no finite pixels"
                     )
                 continue
-            return np.asarray(data, dtype=float), header
+            return downsample(np.asarray(data, dtype=float)), header
     raise SkipImage(pending_reason or "no image HDU with data")
 
 

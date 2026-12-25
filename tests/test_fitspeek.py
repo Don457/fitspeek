@@ -13,7 +13,14 @@ from astropy.io import fits
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from fitspeek.core import compass_vectors, make, stamp_line, stretch  # noqa: E402
+from fitspeek.core import (  # noqa: E402
+    compass_vectors,
+    downsample,
+    load_image,
+    make,
+    stamp_line,
+    stretch,
+)
 
 
 def write_image(path, data, **keywords):
@@ -89,6 +96,41 @@ class TestFitsPeek(unittest.TestCase):
         sheet = self.outdir / "sheet_001.png"
         self.assertTrue(sheet.exists())
         self.assertGreater(sheet.stat().st_size, 5000)
+
+    def test_large_image_binned_by_four(self):
+        # Issue #6 worked example: 4096x2048 -> factor 4 -> 1024x512.
+        data = np.arange(2048 * 4096, dtype=float).reshape(2048, 4096)
+        write_image(self.indir / "big.fits", data, OBJECT="BIG")
+        loaded, _ = load_image(self.indir / "big.fits")
+        self.assertEqual(loaded.shape, (512, 1024))
+        # Block average of the top-left 4x4 block.
+        self.assertAlmostEqual(loaded[0, 0], data[:4, :4].mean())
+
+    def test_image_at_or_below_limit_unchanged(self):
+        data = np.arange(600 * 800, dtype=float).reshape(600, 800)
+        write_image(self.indir / "small.fits", data, OBJECT="SMALL")
+        loaded, _ = load_image(self.indir / "small.fits")
+        self.assertEqual(loaded.shape, (600, 800))
+        np.testing.assert_array_equal(loaded, data)
+
+    def test_downsample_partial_edge_blocks(self):
+        # 1025 px on a side -> factor 2 -> 513 px; edge blocks average
+        # only the pixels they contain.
+        data = np.ones((1025, 3))
+        data[-1, :] = 3.0
+        out = downsample(data)
+        self.assertEqual(out.shape, (513, 2))
+        self.assertAlmostEqual(out[-1, 0], 3.0)
+        self.assertAlmostEqual(out[0, 0], 1.0)
+
+    def test_large_cube_median_combined_then_binned(self):
+        plane = np.full((1200, 1200), 10.0)
+        cube = np.stack([plane, plane + 2.0, plane + 100.0])
+        write_image(self.indir / "bigcube.fits", cube, OBJECT="CUBE")
+        loaded, _ = load_image(self.indir / "bigcube.fits")
+        self.assertEqual(loaded.shape, (600, 600))
+        # Median plane is 12 everywhere; binning a constant keeps it.
+        np.testing.assert_allclose(loaded, 12.0)
 
     def test_all_nan_skipped(self):
         write_image(self.indir / "good.fits", self.field, OBJECT="OK")
